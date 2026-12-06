@@ -105,9 +105,9 @@ class BranchProfile(BranchVersions, ProfileInfo):
 
 BRANCHES: Dict[str, BranchVersions] = {
   'next': BranchVersions(
-    gcc = '17-20261129',
+    gcc = '17-20261206',
     rev = '0',
-    display_version = 'next-17-20261129',
+    display_version = 'next-17-20261206',
 
     abi_frozen = False,
     branch_opt_lv = OptLv.O2,
@@ -138,9 +138,9 @@ BRANCHES: Dict[str, BranchVersions] = {
     zstd = '1.5.7',
   ),
   'current': BranchVersions(
-    gcc = '16-20261128',
+    gcc = '16-20261205',
     rev = '0',
-    display_version = 'current-16-20261128',
+    display_version = 'current-16-20261205',
 
     abi_frozen = False,
     branch_opt_lv = OptLv.O2,

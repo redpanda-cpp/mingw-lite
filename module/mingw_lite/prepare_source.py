@@ -94,7 +94,10 @@ def _gcc(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
 
     if ver.utf8_user_crt:
       # U8CRT: spec
-      patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-spec-mcrtdll.patch')
+      if v.major >= 17:
+        patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-spec-mcrtdll_17.patch')
+      else:
+        patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-spec-mcrtdll_15.patch')
       patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-spec-mutf8.patch')
       patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-spec-stdlib.patch')
       patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'u8crt-build-libutf8-stdc++.patch')
@@ -137,7 +140,9 @@ def _gcc(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
 
     # Fix pre-586 atomic link
     if ver.march in ('i386', 'i486'):
-      if v.major >= 14:
+      if v.major >= 17:
+        patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'fix-pre586-atomic-link_17.patch')
+      elif v.major >= 14:
         patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'fix-pre586-atomic-link_14.patch')
       else:
         patch(paths.src_dir.gcc, paths.patch_dir / 'gcc' / 'fix-pre586-atomic-link_13.patch')

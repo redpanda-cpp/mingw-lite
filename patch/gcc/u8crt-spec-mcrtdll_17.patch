@@ -1,0 +1,24 @@
+diff --git a/gcc/config/i386/mingw-w64.h b/gcc/config/i386/mingw-w64.h
+index b9f2fdd25c8..f72d2eb0b91 100644
+--- a/gcc/config/i386/mingw-w64.h
++++ b/gcc/config/i386/mingw-w64.h
+@@ -30,6 +30,7 @@ along with GCC; see the file COPYING3.  If not see
+ #define REAL_LIBGCC_SPEC \
+    "-lmingw32 \
+    " SHARED_LIBGCC_SPEC " \
++   %{mcrtdll=utf8-ucrt:-lutf8-musl -lmingwex -lutf8-ucrt} \
+    -lmingwex %{!mcrtdll=*:-lmsvcrt} %{mcrtdll=*:-l%*} \
+    -lkernel32 " MCFGTHREAD_SPEC
+ 
+diff --git a/gcc/config/mingw/mingw32.h b/gcc/config/mingw/mingw32.h
+index 15b89915964..e69ef369d90 100644
+--- a/gcc/config/mingw/mingw32.h
++++ b/gcc/config/mingw/mingw32.h
+@@ -108,6 +108,7 @@ along with GCC; see the file COPYING3.  If not see
+   "%{mcrtdll=msvcr100*:-D__MSVCRT_VERSION__=0xA00} " \
+   "%{mcrtdll=msvcr110*:-D__MSVCRT_VERSION__=0xB00} " \
+   "%{mcrtdll=msvcr120*:-D__MSVCRT_VERSION__=0xC00} " \
++  "%{mcrtdll=utf8-ucrt:-D_UCRT -DUNICODE -D_UNICODE} " \
+   "%{mcrtdll=ucrt*:-D_UCRT} "
+ 
+ #undef CPP_SPEC
