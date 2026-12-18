@@ -21,12 +21,12 @@ class BranchVersions:
 
   abi_frozen: bool
   branch_opt_lv: OptLv
+  branch_utf8_thunk: bool
   iconv_win32: bool
   lto_zstd: bool
   native_tls: bool
   short_import: bool
   thunk_free_os: Version
-  utf8_thunk: bool
 
   mcfgthread: str
   mingw: str
@@ -77,6 +77,12 @@ class ProfileInfo:
 @dataclass
 class BranchProfile(BranchVersions, ProfileInfo):
   @property
+  def lto_bigobj(self) -> bool:
+    # liblto_plugin (libiberty simple-object-coff.c) gained PE BigObj COFF
+    # support in GCC 16; older toolchains cannot link -flto -Wa,-mbig-obj.
+    return self.lang_lto and Version(self.gcc).major >= 16
+
+  @property
   def min_winnt(self) -> int:
     if self.min_os.major < 4:
       return 0x0400
@@ -98,10 +104,8 @@ class BranchProfile(BranchVersions, ProfileInfo):
     return True
 
   @property
-  def lto_bigobj(self) -> bool:
-    # liblto_plugin (libiberty simple-object-coff.c) gained PE BigObj COFF
-    # support in GCC 16; older toolchains cannot link -flto -Wa,-mbig-obj.
-    return self.lang_lto and Version(self.gcc).major >= 16
+  def utf8_thunk(self) -> bool:
+    return self.branch_utf8_thunk and self.default_crt == 'ucrt'
 
 BRANCHES: Dict[str, BranchVersions] = {
   'next': BranchVersions(
@@ -111,12 +115,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = False,
     branch_opt_lv = OptLv.O2,
+    branch_utf8_thunk = True,
     iconv_win32 = True,
     lto_zstd = True,
     native_tls = True,
     short_import = True,
     thunk_free_os = Version('6.0'),
-    utf8_thunk = True,
 
     mcfgthread = '2.4-ga.2',
     mingw = '14.0.0',
@@ -144,12 +148,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = False,
     branch_opt_lv = OptLv.O2,
+    branch_utf8_thunk = True,
     iconv_win32 = True,
     lto_zstd = True,
     native_tls = True,
     short_import = True,
     thunk_free_os = Version('6.0'),
-    utf8_thunk = True,
 
     mcfgthread = '2.4-ga.2',
     mingw = '14.0.0',
@@ -176,12 +180,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = False,
     branch_opt_lv = OptLv.O2,
+    branch_utf8_thunk = True,
     iconv_win32 = True,
     lto_zstd = True,
     native_tls = True,
     short_import = True,
     thunk_free_os = Version('6.0'),
-    utf8_thunk = True,
 
     # ABI critical: 2026-08-07
     mcfgthread = '2.4-ga.2',
@@ -209,12 +213,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = True,
     branch_opt_lv = OptLv.Os,
+    branch_utf8_thunk = False,
     iconv_win32 = False,
     lto_zstd = False,
     native_tls = False,
     short_import = False,
     thunk_free_os = Version('5.1'),
-    utf8_thunk = False,
 
     # ABI critical: 2025-08-08
     mcfgthread = '2.1-ga.1',
@@ -243,12 +247,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = True,
     branch_opt_lv = OptLv.Os,
+    branch_utf8_thunk = False,
     iconv_win32 = False,
     lto_zstd = False,
     native_tls = False,
     short_import = False,
     thunk_free_os = Version('5.1'),
-    utf8_thunk = False,
 
     # ABI critical: 2024-08-01
     mcfgthread = '1.8-ga.4',
@@ -277,12 +281,12 @@ BRANCHES: Dict[str, BranchVersions] = {
 
     abi_frozen = True,
     branch_opt_lv = OptLv.Os,
+    branch_utf8_thunk = False,
     iconv_win32 = False,
     lto_zstd = False,
     native_tls = False,
     short_import = False,
     thunk_free_os = Version('5.1'),
-    utf8_thunk = False,
 
     # trace back: 2023-12-22
     binutils = '2.41',

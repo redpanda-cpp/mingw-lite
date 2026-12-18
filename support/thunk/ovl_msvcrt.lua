@@ -1,74 +1,3 @@
-function msvcrt_utf8_files()
-  return {
-    'msvcrt/u/environment/__initenv.cc',
-    'msvcrt/u/environment/__p__environ.cc',
-    'msvcrt/u/environment/_putenv.cc',
-    'msvcrt/u/environment/_wputenv.cc',
-    'msvcrt/u/environment/getenv.cc',
-    'msvcrt/u/environment/putenv.cc',
-    'msvcrt/u/filesystem/_chmod.cc',
-    'msvcrt/u/filesystem/_findfirst.cc',
-    'msvcrt/u/filesystem/_findfirst32.cc',
-    'msvcrt/u/filesystem/_findfirst32i64.cc',
-    'msvcrt/u/filesystem/_findfirst64.cc',
-    'msvcrt/u/filesystem/_findfirst64i32.cc',
-    'msvcrt/u/filesystem/_findfirsti64.cc',
-    'msvcrt/u/filesystem/_findnext.cc',
-    'msvcrt/u/filesystem/_findnext32.cc',
-    'msvcrt/u/filesystem/_findnext32i64.cc',
-    'msvcrt/u/filesystem/_findnext64.cc',
-    'msvcrt/u/filesystem/_findnext64i32.cc',
-    'msvcrt/u/filesystem/_findnexti64.cc',
-    'msvcrt/u/filesystem/_fullpath.cc',
-    'msvcrt/u/filesystem/_stat.cc',
-    'msvcrt/u/filesystem/_stat32.cc',
-    'msvcrt/u/filesystem/_stat32i64.cc',
-    'msvcrt/u/filesystem/_stat64.cc',
-    'msvcrt/u/filesystem/_stat64i32.cc',
-    'msvcrt/u/filesystem/_stati64.cc',
-    'msvcrt/u/filesystem/_unlink.cc',
-    'msvcrt/u/filesystem/remove.cc',
-    'msvcrt/u/filesystem/rename.cc',
-    'msvcrt/u/filesystem/unlink.cc',
-    'msvcrt/u/runtime/__p___argv.cc',
-    'msvcrt/u/stdio/_getcwd.cc',
-    'msvcrt/u/stdio/_open.cc',
-    'msvcrt/u/stdio/_popen.cc',
-    'msvcrt/u/stdio/_read.cc',
-    'msvcrt/u/stdio/_write.cc',
-    'msvcrt/u/stdio/fflush.cc',
-    'msvcrt/u/stdio/fgetc.cc',
-    'msvcrt/u/stdio/fgets.cc',
-    'msvcrt/u/stdio/fopen.cc',
-    'msvcrt/u/stdio/fputc.cc',
-    'msvcrt/u/stdio/fputs.cc',
-    'msvcrt/u/stdio/fread.cc',
-    'msvcrt/u/stdio/fwrite.cc',
-    'msvcrt/u/stdio/getc.cc',
-    'msvcrt/u/stdio/getchar.cc',
-    'msvcrt/u/stdio/getcwd.cc',
-    'msvcrt/u/stdio/open.cc',
-    'msvcrt/u/stdio/popen.cc',
-    'msvcrt/u/stdio/putc.cc',
-    'msvcrt/u/stdio/puts.cc',
-    'msvcrt/u/stdio/read.cc',
-    'msvcrt/u/stdio/ungetc.cc',
-    'msvcrt/u/stdio/write.cc',
-  }
-end
-
-function msvcrt_utf8_startup_deps()
-  -- symbols that are referenced by startup object
-  -- they should be explicitly added to test target to be chosen
-  -- also they depend on some internal declarations not available in old versions
-  return {
-    'msvcrt/u/environment/__initenv.cc',
-    'msvcrt/u/environment/__p__environ.cc',
-    'msvcrt/u/runtime/__getmainargs.cc',
-    'msvcrt/u/runtime/__p___argv.cc',
-  }
-end
-
 function until_mingw(version)
   return function(target_version)
     return target_version < version
@@ -221,7 +150,7 @@ target('overlay-msvcrt-os')
     end
   end
 
-  if profile_toolchain_or_utf8() then
+  if profile_toolchain() then
     if ntddi_version() < ntddi_win4() then
       add_msvcrt_sources(msvcrt_thunk_toolchain_4_0(), 'msvcrt/4.0')
       add_files(
@@ -262,13 +191,6 @@ target('overlay-msvcrt-os')
         add_msvcrt_sources(msvcrt_thunk_toolchain_x64_6_0(), 'msvcrt/x64/6.0')
       end
     end
-  end
-
-  if profile_toolchain_utf8() then
-    add_deps('utf8-musl.a')
-    add_files(table.unpack(msvcrt_utf8_files()))
-    add_files(table.unpack(msvcrt_utf8_startup_deps()))
-    set_policy('build.merge_archive', true)
   end
 
   if profile_toolchain() then
@@ -388,47 +310,5 @@ target('test-msvcrt-a')
   add_msvcrt_test_links('thunk-msvcrt-a')
   add_tests('default')
   enable_if_x86_32()
-  enable_test_options()
-  skip_install()
-
-target('thunk-msvcrt-u')
-  add_defines('__MSVCRT_VERSION__=0x0600')
-  add_deps('alias-long-msvcrt', 'utf8-musl.a')
-  add_files(table.unpack(msvcrt_utf8_files()))
-  enable_thunk_options()
-  merge_win32_alias()
-  skip_install()
-
-target('test-msvcrt-u')
-  add_tests('default')
-  add_deps('thunk-msvcrt-u')
-  add_files(
-    'msvcrt/u/stdio/_open.test.cc',
-    'msvcrt/u/stdio/fopen.test.cc')
-  add_msvcrt_test_links('thunk-msvcrt-u')
-  enable_test_options()
-  skip_install()
-
-target('console-msvcrt')
-  add_cxflags('-fno-builtin')
-  add_defines('__MSVCRT_VERSION__=0x0600')
-  add_deps('thunk-msvcrt-u')
-  add_files('test/console.c')
-  add_msvcrt_test_links('thunk-msvcrt-u')
-  enable_test_options()
-  skip_install()
-
-target('argv-msvcrt')
-  add_cxxflags('-nostdinc++')
-  add_defines('__MSVCRT_VERSION__=0x0600')
-  add_deps('thunk-msvcrt-u')
-  add_files('test/argv.c')
-  add_files(table.unpack(msvcrt_utf8_startup_deps()))
-  add_msvcrt_test_links('thunk-msvcrt-u')
-  add_tests('default', {
-    runargs = {"你好", "世界"},
-    pass_outputs = "argv[1] = 你好\nargv[2] = 世界\n",
-    plain = true,
-  })
   enable_test_options()
   skip_install()
