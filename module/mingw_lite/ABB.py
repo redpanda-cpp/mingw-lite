@@ -581,10 +581,15 @@ def _gcc_1(ver: BranchProfile, paths: ProjectPaths, config: argparse.Namespace):
     ], jobs = 1)
     _strip_dll_tls(ver, paths.layer_ABB.gcc)  # liblto_plugin.dll
 
+    # collision with gcc-lib
+    gcc_lib_dir = paths.layer_ABB.gcc / 'lib/gcc' / ver.target / str(v.major)
+    unwind_h = gcc_lib_dir / 'include/unwind.h'
+    if unwind_h.exists():
+      unwind_h.unlink()
+
     if ver.lang_lto:
       bfd_plugins_dir = paths.layer_ABB.gcc / 'lib/bfd-plugins'
       ensure(bfd_plugins_dir)
-      gcc_lib_dir = paths.layer_ABB.gcc / 'lib/gcc' / ver.target / str(v.major)
       shutil.copy(gcc_lib_dir / 'liblto_plugin.dll', bfd_plugins_dir / 'liblto_plugin.dll')
 
 def _gcc_2(ver: BranchProfile, paths: ProjectPaths, config: argparse.Namespace):
